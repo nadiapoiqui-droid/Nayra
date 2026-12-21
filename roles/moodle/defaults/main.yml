@@ -12,8 +12,8 @@ moodle_db_name: moodle
 moodle_db_user: moodleuser
 moodle_db_pass: "CambiaEstaClave123!"
 
-moodle_admin_user: admin
-moodle_admin_pass: "Admin#12345"
+moodle_admin_user: nayra
+moodle_admin_pass: "nayra12345"
 moodle_admin_email: admin@example.com
 moodle_fullname: "Moodle Nayra"
 moodle_shortname: "Nayra"
