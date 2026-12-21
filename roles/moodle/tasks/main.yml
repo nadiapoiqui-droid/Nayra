@@ -148,3 +148,10 @@
     user: "{{ web_user }}"
     minute: "*"
     job: "/usr/bin/php {{ moodle_dir }}/admin/cli/cron.php > /dev/null"
+
+- name: Abrir HTTP en el firewall si esta activo
+  ansible.builtin.shell: |
+    if systemctl is-active --quiet firewalld; then
+      firewall-cmd --permanent --add-service=http && firewall-cmd --reload
+    fi
+  changed_when: false
