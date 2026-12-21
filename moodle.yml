@@ -1,0 +1,6 @@
+---
+- name: Despliegue completo de Moodle
+  hosts: moodle
+  become: true
+  roles:
+    - moodle

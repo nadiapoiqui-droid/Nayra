@@ -1,0 +1,19 @@
+---
+moodle_dir: /srv/www/htdocs/moodle
+moodle_data: /srv/moodledata
+moodle_tgz: "https://download.moodle.org/download.php/direct/stable405/moodle-latest-405.tgz"
+moodle_url: "http://{{ ansible_default_ipv4.address }}/moodle"
+
+web_user: wwwrun
+web_group: www
+mysql_socket: /run/mysql/mysql.sock
+
+moodle_db_name: moodle
+moodle_db_user: moodleuser
+moodle_db_pass: "CambiaEstaClave123!"
+
+moodle_admin_user: admin
+moodle_admin_pass: "Admin#12345"
+moodle_admin_email: admin@example.com
+moodle_fullname: "Moodle Nayra"
+moodle_shortname: "Nayra"
