@@ -30,6 +30,7 @@
       - php8-exif
       - php8-tokenizer
       - tar
+      - policycoreutils-python-utils
       - gzip
       - curl
     state: present
@@ -64,8 +65,8 @@
   ansible.builtin.copy:
     dest: /etc/apache2/conf.d/moodle.conf
     content: |
-      Alias /moodle {{ moodle_dir }}/public
-      <Directory {{ moodle_dir }}/public>
+      Alias /moodle {{ moodle_dir }}
+      <Directory {{ moodle_dir }}>
           Options FollowSymLinks
           AllowOverride All
           Require all granted
@@ -112,6 +113,14 @@
     owner: "{{ web_user }}"
     group: "{{ web_group }}"
     recurse: true
+
+- name: Contexto SELinux para moodledata
+  ansible.builtin.shell: |
+    semanage fcontext -a -t httpd_sys_rw_content_t "{{ moodle_data }}(/.*)?" || semanage fcontext -m -t httpd_sys_rw_content_t "{{ moodle_data }}(/.*)?"
+    restorecon -R {{ moodle_data }}
+    setsebool -P httpd_execmem on
+  when: ansible_facts.selinux.status | default("disabled") == "enabled"
+  changed_when: false
 
 - name: Instalar Moodle por linea de comandos
   ansible.builtin.command: >
