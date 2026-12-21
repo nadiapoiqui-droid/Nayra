@@ -1,7 +1,7 @@
 ---
 moodle_dir: /srv/www/htdocs/moodle
 moodle_data: /srv/moodledata
-moodle_tgz: "https://download.moodle.org/download.php/direct/stable405/moodle-latest-405.tgz"
+moodle_tgz: "https://download.moodle.org/download.php/direct/stable500/moodle-latest-500.tgz"
 moodle_url: "http://{{ ansible_default_ipv4.address }}/moodle"
 
 web_user: wwwrun

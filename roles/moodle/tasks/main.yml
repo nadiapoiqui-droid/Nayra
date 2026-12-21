@@ -8,6 +8,7 @@
       - mariadb-client
       - python3-PyMySQL
       - php8
+      - php8-cli
       - php8-mysql
       - php8-mbstring
       - php8-curl
@@ -33,10 +34,15 @@
       - curl
     state: present
 
+- name: Comprobar si el modulo PHP esta activo
+  ansible.builtin.command: /usr/sbin/a2enmod -q php8
+  register: php_mod
+  failed_when: false
+  changed_when: false
+
 - name: Activar modulo PHP en Apache
-  community.general.apache2_module:
-    name: php8
-    state: present
+  ansible.builtin.command: /usr/sbin/a2enmod php8
+  when: php_mod.rc != 0
   notify: Reiniciar Apache
 
 - name: Iniciar y habilitar servicios
@@ -46,11 +52,25 @@
     enabled: true
   loop: [apache2, mariadb]
 
-- name: Aumentar max_input_vars en PHP
-  ansible.builtin.lineinfile:
-    path: /etc/php8/apache2/php.ini
-    regexp: '^;?max_input_vars'
-    line: "max_input_vars = 5000"
+- name: Ajustes PHP para Moodle (Apache y CLI)
+  ansible.builtin.copy:
+    dest: /etc/php8/conf.d/99-moodle.ini
+    content: |
+      max_input_vars = 5000
+    mode: "0644"
+  notify: Reiniciar Apache
+
+- name: Configuracion de Apache para Moodle
+  ansible.builtin.copy:
+    dest: /etc/apache2/conf.d/moodle.conf
+    content: |
+      Alias /moodle {{ moodle_dir }}/public
+      <Directory {{ moodle_dir }}/public>
+          Options FollowSymLinks
+          AllowOverride All
+          Require all granted
+      </Directory>
+    mode: "0644"
   notify: Reiniciar Apache
 
 - name: Crear base de datos de Moodle
@@ -75,7 +95,7 @@
     src: "{{ moodle_tgz }}"
     dest: /srv/www/htdocs/
     remote_src: true
-    creates: "{{ moodle_dir }}/version.php"
+    creates: "{{ moodle_dir }}/composer.json"
 
 - name: Crear directorio moodledata
   ansible.builtin.file:
@@ -95,7 +115,7 @@
 
 - name: Instalar Moodle por linea de comandos
   ansible.builtin.command: >
-    php {{ moodle_dir }}/admin/cli/install.php
+    /usr/bin/php {{ moodle_dir }}/admin/cli/install.php
     --non-interactive --agree-license --lang=es
     --wwwroot={{ moodle_url }}
     --dataroot={{ moodle_data }}
